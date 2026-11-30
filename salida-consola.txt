@@ -1,0 +1,769 @@
+== 1 · Ficha de la película con id 207992 ==
+Hibernate:
+    select
+        distinct m1_0.id,
+        d1_0.movie_id,
+        d1_1.id,
+        d1_1.first_name,
+        d1_1.last_name,
+        g1_0.movie_id,
+        g1_1.id,
+        g1_1.name,
+        m1_0.name,
+        m1_0.poster_url,
+        m1_0.rating,
+        m1_0.year
+    from
+        movies m1_0
+    left join
+        movies_directors d1_0
+            on m1_0.id=d1_0.movie_id
+    left join
+        directors d1_1
+            on d1_1.id=d1_0.director_id
+    left join
+        movies_genres g1_0
+            on m1_0.id=g1_0.movie_id
+    left join
+        genres g1_1
+            on g1_1.id=g1_0.genre_id
+    where
+        m1_0.id=?
+Título: Matrix, The | Año: 1999 | Nota: 8,5
+Géneros: Action, Sci-Fi, Thriller
+Directores: Andy Wachowski, Larry Wachowski
+
+== 2 · Reparto de la película 207992 ordenado por apellido ==
+Hibernate:
+    select
+        r1_0.id,
+        r1_0.actor_id,
+        a1_0.id,
+        a1_0.first_name,
+        a1_0.gender,
+        a1_0.last_name,
+        r1_0.movie_id,
+        r1_0.role
+    from
+        roles r1_0
+    join
+        actors a1_0
+            on a1_0.id=r1_0.actor_id
+    where
+        r1_0.movie_id=?
+    order by
+        a1_0.last_name,
+        a1_0.first_name
+Total de papeles: 36
+- Julian Arahanga (Apoc)
+- David (I) Aston (Rhineheart)
+- Jeremy Ball (Businessman)
+- Tamara (I) Brown (Potential)
+- Michael Butcher (Cop Who Captures Neo)
+- Marcus Chong (Tank)
+- Steve Dodd (Blind Man)
+- Matt Doran (Mouse)
+- Laurence Fishburne (Morpheus)
+- Gloria Foster (Oracle)
+- Paul (I) Goddard (Agent Brown)
+- Denni Gordon (Priestess)
+- Marc Gray (Choi)
+- Nigel Harbach (Parking Cop)
+- Fiona Johnson (Woman in Red)
+- Harry (I) Lawrence (Old Man)
+- Bernard Ledger (Big Cop)
+- Belinda McClory (Switch)
+- Carrie-Anne Moss (Trinity)
+- Ada Nicodemou (Dujour)
+- David (I) O'Connor (FedEx Man)
+- Joe Pantoliano (Cypher)
+- Anthony Ray Parker (Dozer)
+- Janaya Pender (Potential)
+- Luke Quinton (Security Guard)
+- Keanu Reeves (Neo)
+- Chris (III) Scott (Cop)
+- Robert Simper (Cop)
+- Robert (VII) Taylor (Agent Jones)
+- Natalie Tjen (Potential)
+- Hugo Weaving (Agent Smith)
+- Adryn White (Potential)
+- Elenor Witt (Potential)
+- Rowan Witt (Spoon Boy)
+- Lawrence Woodward (Guard)
+- Bill (I) Young (Lieutenant)
+
+== 3 · Filmografía de Kevin Bacon ==
+Hibernate:
+    select
+        r1_0.id,
+        r1_0.actor_id,
+        r1_0.movie_id,
+        m1_0.id,
+        m1_0.name,
+        m1_0.poster_url,
+        m1_0.rating,
+        m1_0.year,
+        r1_0.role
+    from
+        roles r1_0
+    join
+        movies m1_0
+            on m1_0.id=r1_0.movie_id
+    join
+        actors a1_0
+            on a1_0.id=r1_0.actor_id
+    where
+        a1_0.first_name=?
+        and a1_0.last_name=?
+    order by
+        m1_0.year
+Total de películas: 9
+- Animal House (1978) -> Chip Diller
+- Footloose (1984) -> Ren McCormack
+- Planes, Trains & Automobiles (1987) -> Taxi racer
+- JFK (1991) -> Willie O'Keefe
+- Few Good Men, A (1992) -> Capt. Jack Ross
+- Apollo 13 (1995) -> Jack Swigert
+- Stir of Echoes (1999) -> Tom Witzky
+- Hollow Man (2000) -> Sebastian Caine
+- Mystic River (2003) -> Sean Devine
+
+== 4 · Películas de Quentin Tarantino ordenadas por año ==
+Hibernate:
+    select
+        m1_0.id,
+        m1_0.name,
+        m1_0.poster_url,
+        m1_0.rating,
+        m1_0.year
+    from
+        movies m1_0
+    left join
+        movies_directors d1_0
+            on m1_0.id=d1_0.movie_id
+    left join
+        directors d1_1
+            on d1_1.id=d1_0.director_id
+    where
+        d1_1.first_name=?
+        and d1_1.last_name=?
+    order by
+        m1_0.year
+- Reservoir Dogs (1992)
+- Pulp Fiction (1994)
+- Kill Bill: Vol. 1 (2003)
+- Kill Bill: Vol. 2 (2004)
+
+== 5 · Películas del género Sci-Fi de mayor a menor nota ==
+Hibernate:
+    select
+        m1_0.id,
+        m1_0.name,
+        m1_0.poster_url,
+        m1_0.rating,
+        m1_0.year
+    from
+        movies m1_0
+    left join
+        movies_genres g1_0
+            on m1_0.id=g1_0.movie_id
+    left join
+        genres g1_1
+            on g1_1.id=g1_0.genre_id
+    where
+        g1_1.name=?
+    order by
+        m1_0.rating desc
+Total de películas Sci-Fi: 6
+- Star Wars (8,8)
+- Matrix, The (8,5)
+- Aliens (8,2)
+- Pi (7,5)
+- Vanilla Sky (6,9)
+- Hollow Man (5,3)
+
+== 6 · Top 10 películas con mejor nota (desempate por título) ==
+Hibernate:
+    select
+        m1_0.id,
+        m1_0.name,
+        m1_0.poster_url,
+        m1_0.rating,
+        m1_0.year
+    from
+        movies m1_0
+    where
+        m1_0.rating is not null
+    order by
+        m1_0.rating desc,
+        m1_0.name
+    limit
+        ?
+1. Godfather, The (9,0)
+2. Shawshank Redemption, The (9,0)
+3. Star Wars (8,8)
+4. Memento (8,7)
+5. Pulp Fiction (8,7)
+6. Fight Club (8,5)
+7. Matrix, The (8,5)
+8. Kill Bill: Vol. 1 (8,4)
+9. Braveheart (8,3)
+10. Garden State (8,3)
+
+== 7 · Películas sin nota ==
+Hibernate:
+    select
+        m1_0.id,
+        m1_0.name,
+        m1_0.poster_url,
+        m1_0.rating,
+        m1_0.year
+    from
+        movies m1_0
+    where
+        m1_0.rating is null
+- Batman Begins (2005)
+- Pirates of the Caribbean (2003)
+
+== 8 · Películas cuyo título contiene «the» ==
+Hibernate:
+    select
+        m1_0.id,
+        m1_0.name,
+        m1_0.poster_url,
+        m1_0.rating,
+        m1_0.year
+    from
+        movies m1_0
+    where
+        upper(m1_0.name) like upper(?) escape '\\'
+Total encontradas: 6
+- Godfather, The (1972)
+- Little Mermaid, The (1989)
+- Matrix, The (1999)
+- O Brother, Where Art Thou? (2000)
+- Pirates of the Caribbean (2003)
+- Shawshank Redemption, The (1994)
+
+== 9 · Datos de prueba (usuario, comentario y lista) ==
+Hibernate:
+    select
+        u1_0.id,
+        u1_0.active,
+        u1_0.email,
+        u1_0.password,
+        u1_0.user_role,
+        u1_0.username
+    from
+        users u1_0
+    where
+        u1_0.username=?
+Hibernate:
+    insert
+    into
+        users
+        (active, email, password, user_role, username)
+    values
+        (?, ?, ?, ?, ?)
+Hibernate:
+    select
+        c1_0.id
+    from
+        comments c1_0
+    join
+        users u1_0
+            on u1_0.id=c1_0.user_id
+    where
+        u1_0.username=?
+        and c1_0.movie_id=?
+    limit
+        ?
+Hibernate:
+    select
+        c1_0.movie_id,
+        c1_0.id,
+        c1_0.created_at,
+        c1_0.text,
+        c1_0.updated_at,
+        c1_0.user_id
+    from
+        comments c1_0
+    where
+        c1_0.movie_id=?
+Hibernate:
+    insert
+    into
+        comments
+        (created_at, movie_id, text, updated_at, user_id)
+    values
+        (?, ?, ?, ?, ?)
+Hibernate:
+    select
+        ml1_0.id,
+        ml1_0.description,
+        ml1_0.name,
+        ml1_0.user_id
+    from
+        movie_lists ml1_0
+    join
+        users u1_0
+            on u1_0.id=ml1_0.user_id
+    where
+        u1_0.username=?
+        and ml1_0.name=?
+Hibernate:
+    insert
+    into
+        movie_lists
+        (description, name, user_id)
+    values
+        (?, ?, ?)
+Hibernate:
+    insert
+    into
+        movie_lists_movies
+        (list_id, movie_id)
+    values
+        (?, ?)
+Hibernate:
+    insert
+    into
+        movie_lists_movies
+        (list_id, movie_id)
+    values
+        (?, ?)
+Hibernate:
+    insert
+    into
+        movie_lists_movies
+        (list_id, movie_id)
+    values
+        (?, ?)
+Hibernate:
+    insert
+    into
+        movie_lists_movies
+        (list_id, movie_id)
+    values
+        (?, ?)
+Hibernate:
+    insert
+    into
+        movie_lists_movies
+        (list_id, movie_id)
+    values
+        (?, ?)
+Hibernate:
+    insert
+    into
+        movie_lists_movies
+        (list_id, movie_id)
+    values
+        (?, ?)
+Hibernate:
+    select
+        ml1_0.id,
+        ml1_0.description,
+        m1_0.list_id,
+        m1_1.id,
+        m1_1.name,
+        m1_1.poster_url,
+        m1_1.rating,
+        m1_1.year,
+        ml1_0.name,
+        ml1_0.user_id
+    from
+        movie_lists ml1_0
+    left join
+        movie_lists_movies m1_0
+            on ml1_0.id=m1_0.list_id
+    left join
+        movies m1_1
+            on m1_1.id=m1_0.movie_id
+    join
+        users u1_0
+            on u1_0.id=ml1_0.user_id
+    where
+        u1_0.username=?
+        and ml1_0.name=?
+Hibernate:
+    select
+        c1_0.id,
+        c1_0.created_at,
+        c1_0.movie_id,
+        c1_0.text,
+        c1_0.updated_at,
+        c1_0.user_id
+    from
+        comments c1_0
+    where
+        c1_0.movie_id=?
+Usuario: prueba (rol: USER)
+Películas en la lista 'Ciencia ficción': 6
+Comentarios en película 207992: 1
+
+== 10 · Crear y borrar película de prueba ==
+Hibernate:
+    select
+        a1_0.id,
+        a1_0.first_name,
+        a1_0.gender,
+        a1_0.last_name
+    from
+        actors a1_0
+    where
+        a1_0.first_name=?
+        and a1_0.last_name=?
+Hibernate:
+    select
+        d1_0.id,
+        d1_0.first_name,
+        d1_0.last_name
+    from
+        directors d1_0
+    where
+        d1_0.first_name=?
+        and d1_0.last_name=?
+Hibernate:
+    select
+        g1_0.id,
+        g1_0.name
+    from
+        genres g1_0
+    where
+        upper(g1_0.name)=upper(?)
+Hibernate:
+    select
+        u1_0.id,
+        u1_0.active,
+        u1_0.email,
+        u1_0.password,
+        u1_0.user_role,
+        u1_0.username
+    from
+        users u1_0
+    where
+        u1_0.username=?
+Hibernate:
+    select
+        ml1_0.id,
+        ml1_0.description,
+        m1_0.list_id,
+        m1_1.id,
+        m1_1.name,
+        m1_1.poster_url,
+        m1_1.rating,
+        m1_1.year,
+        ml1_0.name,
+        ml1_0.user_id
+    from
+        movie_lists ml1_0
+    left join
+        movie_lists_movies m1_0
+            on ml1_0.id=m1_0.list_id
+    left join
+        movies m1_1
+            on m1_1.id=m1_0.movie_id
+    join
+        users u1_0
+            on u1_0.id=ml1_0.user_id
+    where
+        u1_0.username=?
+        and ml1_0.name=?
+Hibernate:
+    select
+        m1_0.director_id,
+        m1_1.id,
+        m1_1.name,
+        m1_1.poster_url,
+        m1_1.rating,
+        m1_1.year
+    from
+        movies_directors m1_0
+    join
+        movies m1_1
+            on m1_1.id=m1_0.movie_id
+    where
+        m1_0.director_id=?
+Hibernate:
+    select
+        m1_0.genre_id,
+        m1_1.id,
+        m1_1.name,
+        m1_1.poster_url,
+        m1_1.rating,
+        m1_1.year
+    from
+        movies_genres m1_0
+    join
+        movies m1_1
+            on m1_1.id=m1_0.movie_id
+    where
+        m1_0.genre_id=?
+Hibernate:
+    insert
+    into
+        movies
+        (name, poster_url, rating, year)
+    values
+        (?, ?, ?, ?)
+Hibernate:
+    select
+        r1_0.actor_id,
+        r1_0.id,
+        r1_0.movie_id,
+        r1_0.role
+    from
+        roles r1_0
+    where
+        r1_0.actor_id=?
+Hibernate:
+    insert
+    into
+        roles
+        (actor_id, movie_id, role)
+    values
+        (?, ?, ?)
+Hibernate:
+    select
+        c1_0.user_id,
+        c1_0.id,
+        c1_0.created_at,
+        c1_0.movie_id,
+        c1_0.text,
+        c1_0.updated_at
+    from
+        comments c1_0
+    where
+        c1_0.user_id=?
+Hibernate:
+    insert
+    into
+        comments
+        (created_at, movie_id, text, updated_at, user_id)
+    values
+        (?, ?, ?, ?, ?)
+Hibernate:
+    insert
+    into
+        movie_lists_movies
+        (list_id, movie_id)
+    values
+        (?, ?)
+Hibernate:
+    insert
+    into
+        movies_directors
+        (movie_id, director_id)
+    values
+        (?, ?)
+Hibernate:
+    insert
+    into
+        movies_genres
+        (movie_id, genre_id)
+    values
+        (?, ?)
+Hibernate:
+    select
+        r1_0.id,
+        r1_0.actor_id,
+        r1_0.movie_id,
+        m1_0.id,
+        m1_0.name,
+        m1_0.poster_url,
+        m1_0.rating,
+        m1_0.year,
+        r1_0.role
+    from
+        roles r1_0
+    join
+        movies m1_0
+            on m1_0.id=r1_0.movie_id
+    join
+        actors a1_0
+            on a1_0.id=r1_0.actor_id
+    where
+        a1_0.first_name=?
+        and a1_0.last_name=?
+    order by
+        m1_0.year
+Hibernate:
+    select
+        ml1_0.id,
+        ml1_0.description,
+        m1_0.list_id,
+        m1_1.id,
+        m1_1.name,
+        m1_1.poster_url,
+        m1_1.rating,
+        m1_1.year,
+        ml1_0.name,
+        ml1_0.user_id
+    from
+        movie_lists ml1_0
+    left join
+        movie_lists_movies m1_0
+            on ml1_0.id=m1_0.list_id
+    left join
+        movies m1_1
+            on m1_1.id=m1_0.movie_id
+    join
+        users u1_0
+            on u1_0.id=ml1_0.user_id
+    where
+        u1_0.username=?
+        and ml1_0.name=?
+Antes del borrado -> Kevin Bacon: 10 películas | Lista 'Ciencia ficción': 7 películas
+Hibernate:
+    select
+        ml1_0.id,
+        ml1_0.description,
+        m1_0.list_id,
+        m1_1.id,
+        m1_1.name,
+        m1_1.poster_url,
+        m1_1.rating,
+        m1_1.year,
+        ml1_0.name,
+        ml1_0.user_id
+    from
+        movie_lists ml1_0
+    left join
+        movie_lists_movies m1_0
+            on ml1_0.id=m1_0.list_id
+    left join
+        movies m1_1
+            on m1_1.id=m1_0.movie_id
+    join
+        users u1_0
+            on u1_0.id=ml1_0.user_id
+    where
+        u1_0.username=?
+        and ml1_0.name=?
+Hibernate:
+    select
+        c1_0.movie_id,
+        c1_0.id,
+        c1_0.created_at,
+        c1_0.text,
+        c1_0.updated_at,
+        c1_0.user_id
+    from
+        comments c1_0
+    where
+        c1_0.movie_id=?
+Hibernate:
+    select
+        r1_0.movie_id,
+        r1_0.id,
+        r1_0.actor_id,
+        r1_0.role
+    from
+        roles r1_0
+    where
+        r1_0.movie_id=?
+Hibernate:
+    delete
+    from
+        movies_directors
+    where
+        movie_id=?
+Hibernate:
+    delete
+    from
+        movies_genres
+    where
+        movie_id=?
+Hibernate:
+    delete
+    from
+        movie_lists_movies
+    where
+        list_id=?
+        and movie_id=?
+Hibernate:
+    delete
+    from
+        comments
+    where
+        id=?
+Hibernate:
+    delete
+    from
+        roles
+    where
+        id=?
+Hibernate:
+    delete
+    from
+        movies
+    where
+        id=?
+Hibernate:
+    select
+        r1_0.id,
+        r1_0.actor_id,
+        r1_0.movie_id,
+        m1_0.id,
+        m1_0.name,
+        m1_0.poster_url,
+        m1_0.rating,
+        m1_0.year,
+        r1_0.role
+    from
+        roles r1_0
+    join
+        movies m1_0
+            on m1_0.id=r1_0.movie_id
+    join
+        actors a1_0
+            on a1_0.id=r1_0.actor_id
+    where
+        a1_0.first_name=?
+        and a1_0.last_name=?
+    order by
+        m1_0.year
+Hibernate:
+    select
+        ml1_0.id,
+        ml1_0.description,
+        m1_0.list_id,
+        m1_1.id,
+        m1_1.name,
+        m1_1.poster_url,
+        m1_1.rating,
+        m1_1.year,
+        ml1_0.name,
+        ml1_0.user_id
+    from
+        movie_lists ml1_0
+    left join
+        movie_lists_movies m1_0
+            on ml1_0.id=m1_0.list_id
+    left join
+        movies m1_1
+            on m1_1.id=m1_0.movie_id
+    join
+        users u1_0
+            on u1_0.id=ml1_0.user_id
+    where
+        u1_0.username=?
+        and ml1_0.name=?
+Hibernate:
+    select
+        count(*)
+    from
+        roles r1_0
+    where
+        r1_0.id=?
+Hibernate:
+    select
+        count(*)
+    from
+        comments c1_0
+    where
+        c1_0.id=?
+Después del borrado -> Kevin Bacon: 9 películas | Lista 'Ciencia ficción': 6 películas
+¿Existe el papel de prueba tras borrar?: false
+¿Existe el comentario de prueba tras borrar?: false

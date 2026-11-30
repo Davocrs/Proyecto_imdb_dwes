@@ -10,23 +10,24 @@ import java.util.Optional;
 
 public interface MovieRepository extends JpaRepository<Movie, Integer> {
 
-    Optional<Movie> findByNameIgnoreCase(String name);
-
-    List<Movie> findByYearBetweenOrderByYearAsc(Integer startYear, Integer endYear);
-
-    List<Movie> findByRatingGreaterThanEqualOrderByRatingDesc(Float minRating);
-
     @Query("SELECT DISTINCT m FROM Movie m " +
             "LEFT JOIN FETCH m.directors " +
             "LEFT JOIN FETCH m.genres " +
-            "LEFT JOIN FETCH m.roles r " +
-            "LEFT JOIN FETCH r.actor " +
             "WHERE m.id = :id")
-    Optional<Movie> findByIdWithAllDetails(@Param("id") Integer id);
+    Optional<Movie> findByIdWithDirectorsAndGenres(@Param("id") Integer id);
 
-    @Query("SELECT DISTINCT m FROM Movie m JOIN m.genres g WHERE LOWER(g.name) = LOWER(:genreName)")
-    List<Movie> findByGenreName(@Param("genreName") String genreName);
+    // Películas de Quentin Tarantino, ordenadas por año
+    List<Movie> findByDirectorsFirstNameAndDirectorsLastNameOrderByYearAsc(String firstName, String lastName);
 
-    @Query("SELECT DISTINCT m FROM Movie m JOIN m.directors d WHERE LOWER(d.lastName) = LOWER(:lastName)")
-    List<Movie> findByDirectorLastName(@Param("lastName") String lastName);
+    // Películas del género Sci-Fi, de mayor a menor nota
+    List<Movie> findByGenresNameOrderByRatingDesc(String genreName);
+
+    // Las 10 películas con mejor nota; si empatan, por título
+    List<Movie> findTop10ByRatingIsNotNullOrderByRatingDescNameAsc();
+
+    // Películas sin nota
+    List<Movie> findByRatingIsNull();
+
+    // Películas cuyo título contiene «the», sin distinguir mayúsculas
+    List<Movie> findByNameContainingIgnoreCase(String text);
 }

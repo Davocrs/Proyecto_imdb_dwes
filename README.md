@@ -70,4 +70,4 @@ Mapeo objeto-relacional con Spring Boot y Spring Data JPA sobre MariaDB del mode
 
 ## 5. Uso de IA
 
-Se ha utilizado asistencia de IA (Gemini) como apoyo puntual para revisar el mapeo de anotaciones JPA, contrastar las consultas derivadas de Spring Data y estructurar la documentación del proyecto. Todo el código ha sido implementado, ejecutado y verificado sobre la base de datos local MariaDB por el autor de la entrega.
+Se ha utilizado asistencia de IA (Gemini) como apoyo puntual para revisar el mapeo de anotaciones JPA, contrastar las consultas derivadas de Spring Data y estructurar la documentación del proyecto. Todo el código ha sido implementado, ejecutado y verificado sobre la base de datos local MariaDB por mi.

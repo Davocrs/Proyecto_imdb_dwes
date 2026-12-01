@@ -1,4 +1,4 @@
-# Proyecto `imdb_dwes` · Entrega 1 (UT2 · Acceso a datos con JPA)
+# Proyecto `imdb_dwes`
 
 Mapeo objeto-relacional con Spring Boot y Spring Data JPA sobre MariaDB del modelo de dominio de **IMDb (`imdb_dwes`)**, junto con una clase de consola (`ComprobacionConsola`) que valida el esquema, la carga de datos en dos fases y las diez consultas de comprobación.
 

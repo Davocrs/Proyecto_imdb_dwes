@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos :: cabeza(${director.name})}"></head>
+<body>
+
+<div th:replace="~{fragmentos :: cabecera}"></div>
+
+<main class="contenedor detalle-persona">
+    <h1 th:text="${director.name}">Nombre del director</h1>
+
+    <section class="bloque-seccion">
+        <h2>Películas dirigidas</h2>
+        <p th:if="${#lists.isEmpty(director.movies)}">No hay películas dirigidas registradas para este director.</p>
+
+        <ul class="lista-peliculas-director" th:if="${not #lists.isEmpty(director.movies)}">
+            <li th:each="peli : ${director.movies}">
+                <a th:href="@{/movies/{id}(id=${peli.id})}" th:text="${peli.name}">Título película</a>
+                <span th:if="${peli.year != null}" th:text="' (' + ${peli.year} + ')'"> (1994)</span>
+            </li>
+        </ul>
+    </section>
+</main>
+
+<div th:replace="~{fragmentos :: pie}"></div>
+
+</body>
+</html>

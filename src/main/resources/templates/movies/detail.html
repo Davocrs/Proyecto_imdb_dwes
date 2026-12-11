@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos :: cabeza(${pelicula.name})}"></head>
+<body>
+
+<div th:replace="~{fragmentos :: cabecera}"></div>
+
+<main class="contenedor detalle-pelicula">
+    <section class="ficha-principal">
+        <img class="cartel-detalle"
+             th:src="${pelicula.posterUrl}"
+             th:alt="${pelicula.name}">
+
+        <div class="datos-pelicula">
+            <h1 th:text="${pelicula.name}">Título de la película</h1>
+            <p class="anio-detalle" th:text="'Año: ' + ${pelicula.year}">Año: 1999</p>
+            <p class="nota-detalle"
+               th:text="'Valoración: ' + (${pelicula.rating != null ? #numbers.formatDecimal(pelicula.rating, 1, 1) : 'Sin nota'})">
+                Valoración: 8.5
+            </p>
+
+            <div class="bloque-dato">
+                <h2>Géneros</h2>
+                <p th:if="${#lists.isEmpty(pelicula.genres)}">Sin géneros registrados.</p>
+                <ul class="lista-enlinea" th:if="${not #lists.isEmpty(pelicula.genres)}">
+                    <li th:each="genero : ${pelicula.genres}" th:text="${genero}">Sci-Fi</li>
+                </ul>
+            </div>
+
+            <div class="bloque-dato">
+                <h2>Dirección</h2>
+                <p th:if="${#lists.isEmpty(pelicula.directors)}">Sin dirección registrada.</p>
+                <ul class="lista-enlinea" th:if="${not #lists.isEmpty(pelicula.directors)}">
+                    <li th:each="dir : ${pelicula.directors}">
+                        <a th:href="@{/directors/{id}(id=${dir.id})}" th:text="${dir.name}">Nombre director</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="bloque-seccion">
+        <h2>Reparto</h2>
+        <p th:if="${#lists.isEmpty(pelicula.roles)}">No hay reparto registrado para esta película.</p>
+        <ul class="lista-reparto" th:if="${not #lists.isEmpty(pelicula.roles)}">
+            <li th:each="rol : ${pelicula.roles}">
+                <a th:href="@{/actors/{id}(id=${rol.actorId})}" th:text="${rol.actorName}">Nombre actor</a>
+                <span th:if="${rol.roleName != null and !#strings.isEmpty(rol.roleName)}"
+                      th:text="' — ' + ${rol.roleName}"> — Personaje</span>
+            </li>
+        </ul>
+    </section>
+
+    <section class="bloque-seccion">
+        <h2>Comentarios</h2>
+        <p th:if="${#lists.isEmpty(pelicula.comments)}">Esta película aún no tiene comentarios.</p>
+
+        <div class="lista-comentarios" th:if="${not #lists.isEmpty(pelicula.comments)}">
+            <article class="comentario" th:each="com : ${pelicula.comments}">
+                <div class="cabecera-comentario">
+                    <strong th:text="${com.authorName}">autor</strong>
+                    <span class="fecha-comentario"
+                          th:if="${com.createdAt != null}"
+                          th:text="${#temporals.format(com.createdAt, 'dd/MM/yyyy HH:mm')}">
+                        02/11/2026 10:15
+                    </span>
+                    <span class="etiqueta-editado" th:if="${com.edited}">(editado)</span>
+                </div>
+                <p class="texto-comentario" th:text="${com.text}">Texto del comentario</p>
+            </article>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragmentos :: pie}"></div>
+
+</body>
+</html>

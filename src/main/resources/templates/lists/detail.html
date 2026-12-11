@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos :: cabeza(${list.name})}"></head>
+<body>
+
+<div th:replace="~{fragmentos :: cabecera}"></div>
+
+<main class="contenedor detalle-lista">
+    <h1 th:text="${list.name}">Nombre de la lista</h1>
+    <p class="dueño-lista" th:text="'Creada por: ' + ${list.ownerName}">Creada por: ana</p>
+
+    <p class="descripcion-lista"
+       th:if="${list.description != null and !#strings.isEmpty(list.description)}"
+       th:text="${list.description}">
+        Descripción de la lista
+    </p>
+    <p class="descripcion-lista sin-descripcion"
+       th:if="${list.description == null or #strings.isEmpty(list.description)}">
+        Sin descripción.
+    </p>
+
+    <section class="bloque-seccion">
+        <h2>Películas de la lista</h2>
+        <p th:if="${#lists.isEmpty(list.movies)}">Esta lista no contiene películas.</p>
+
+        <ul class="lista-peliculas" th:if="${not #lists.isEmpty(list.movies)}">
+            <li th:each="peli : ${list.movies}">
+                <a th:href="@{/movies/{id}(id=${peli.id})}" th:text="${peli.name}">Título película</a>
+                <span th:if="${peli.year != null}" th:text="' (' + ${peli.year} + ')'"> (1999)</span>
+            </li>
+        </ul>
+    </section>
+</main>
+
+<div th:replace="~{fragmentos :: pie}"></div>
+
+</body>
+</html>

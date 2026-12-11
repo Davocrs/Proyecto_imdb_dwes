@@ -25,7 +25,7 @@ Mapeo objeto-relacional con Spring Boot y Spring Data JPA sobre MariaDB del mode
 
 * **Modelo JPA (`com.credencia.imdb.model`):** mapea las 8 entidades del dominio (`Movie`, `Director`, `Actor`, `Genre`, `Role`, `User`, `Comment`, `MovieList`) y los enumerados `Gender` (`M`, `F`) y `UserRole` (`USER`, `ADMIN`) con sus restricciones de unicidad, longitudes, nulabilidad e integridad referencial.
 * **Repositorios Spring Data JPA (`com.credencia.imdb.repository`):** un repositorio por entidad (`MovieRepository`, `DirectorRepository`, `ActorRepository`, `GenreRepository`, `RoleRepository`, `UserRepository`, `CommentRepository`, `MovieListRepository`) utilizando consultas derivadas por nombre de método y consultas JPQL con `JOIN FETCH`.
-* **Comprobación por consola (`com.credencia.imdb.app.ComprobacionConsola`):** `CommandLineRunner` que ejecuta 10 pruebas secuenciales de lectura, inserción idempotente y borrado con cascada.
+* **Comprobación por consola (`org.davidce.imdb.app.ComprobacionConsola`):** `CommandLineRunner` que ejecuta 10 pruebas secuenciales de lectura, inserción idempotente y borrado con cascada.
 
 ---
 

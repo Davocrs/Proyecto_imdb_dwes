@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos :: cabeza(${actor.name})}"></head>
+<body>
+
+<div th:replace="~{fragmentos :: cabecera}"></div>
+
+<main class="contenedor detalle-persona">
+    <h1 th:text="${actor.name}">Nombre del actor</h1>
+
+    <section class="bloque-seccion">
+        <h2>Filmografía</h2>
+        <p th:if="${#lists.isEmpty(actor.filmography)}">No hay películas registradas para este actor.</p>
+
+        <ul class="lista-filmografia" th:if="${not #lists.isEmpty(actor.filmography)}">
+            <li th:each="item : ${actor.filmography}">
+                <a th:href="@{/movies/{id}(id=${item.movieId})}" th:text="${item.movieName}">Título película</a>
+                <span th:if="${item.movieYear != null}" th:text="' (' + ${item.movieYear} + ')'"> (1978)</span>
+                <span th:if="${item.roleName != null and !#strings.isEmpty(item.roleName)}"
+                      th:text="' — ' + ${item.roleName}"> — Personaje</span>
+            </li>
+        </ul>
+    </section>
+</main>
+
+<div th:replace="~{fragmentos :: pie}"></div>
+
+</body>
+</html>

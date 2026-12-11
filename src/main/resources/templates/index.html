@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos :: cabeza('Portada')}"></head>
+<body>
+
+<div th:replace="~{fragmentos :: cabecera}"></div>
+
+<main class="contenedor">
+    <h1>Top 10 películas mejor valoradas</h1>
+
+    <p th:if="${#lists.isEmpty(peliculas)}">No hay películas disponibles para mostrar.</p>
+
+    <section class="grid-peliculas" th:if="${not #lists.isEmpty(peliculas)}">
+        <article class="tarjeta-pelicula" th:each="peli, iter : ${peliculas}">
+            <a class="enlace-ficha" th:href="@{/movies/{id}(id=${peli.id})}">
+                <img class="cartel"
+                     th:src="${peli.posterUrl}"
+                     th:alt="${peli.name}">
+                <div class="info-pelicula">
+                    <span class="posicion" th:text="'#' + ${iter.count}">#1</span>
+                    <h2 class="titulo-pelicula" th:text="${peli.name}">Título</h2>
+                    <p class="anio-pelicula" th:text="${peli.year}">1999</p>
+                    <p class="nota-pelicula"
+                       th:text="${peli.rating != null ? #numbers.formatDecimal(peli.rating, 1, 1) : 'Sin nota'}">
+                        9.0
+                    </p>
+                </div>
+            </a>
+        </article>
+    </section>
+</main>
+
+<div th:replace="~{fragmentos :: pie}"></div>
+
+</body>
+</html>

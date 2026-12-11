@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragmentos :: cabeza('Error interno')}"></head>
+<body>
+
+<div th:replace="~{fragmentos :: cabecera}"></div>
+
+<main class="contenedor caja-error">
+    <h1>500 — Error interno del servidor</h1>
+    <p th:text="${mensaje != null ? mensaje : 'Ha ocurrido un error inesperado al procesar la solicitud.'}">
+        Ha ocurrido un error inesperado al procesar la solicitud.
+    </p>
+    <p><a class="boton-volver" th:href="@{/index}">Volver a la portada</a></p>
+</main>
+
+<div th:replace="~{fragmentos :: pie}"></div>
+
+</body>
+</html>

@@ -1,15 +1,29 @@
 package org.davidce.imdb.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 
+/**
+ * Lista de películas que crea un usuario registrado. Tablas creadas por Hibernate:
+ * movie_lists y movie_lists_movies.
+ *
+ * Puede crearse vacía o a partir del resultado de una búsqueda; en ese caso es una
+ * copia del resultado (no guarda los filtros). Un usuario puede tener varias listas,
+ * pero no dos con el mismo nombre. El Set impide repetir una película en la lista.
+ */
 @Entity
 @Table(
         name = "movie_lists",
-        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "name"})
-)
+        uniqueConstraints = @UniqueConstraint(name = "uk_list_owner_name", columnNames = {"user_id", "name"}))
+@Getter
+@Setter
+@NoArgsConstructor
 public class MovieList {
 
     @Id
@@ -19,55 +33,21 @@ public class MovieList {
     @Column(nullable = false, length = 100)
     private String name;
 
+    // Opcional.
     @Column(length = 500)
     private String description;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    private User owner;
 
     @ManyToMany
     @JoinTable(
             name = "movie_lists_movies",
             joinColumns = @JoinColumn(name = "list_id"),
-            inverseJoinColumns = @JoinColumn(name = "movie_id")
-    )
+            inverseJoinColumns = @JoinColumn(name = "movie_id"))
     private Set<Movie> movies = new HashSet<>();
-
-    public MovieList() {}
-
-    public MovieList(String name, String description, User user) {
-        this.name = name;
-        this.description = description;
-        this.user = user;
-    }
-
-    public void addMovie(Movie movie) {
-        this.movies.add(movie);
-    }
-
-    public void removeMovie(Movie movie) {
-        this.movies.remove(movie);
-    }
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
-    public Set<Movie> getMovies() { return movies; }
-    public void setMovies(Set<Movie> movies) { this.movies = movies; }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof MovieList movieList)) return false;
-        return id != null && Objects.equals(id, movieList.id);
-    }
-
-    @Override
-    public int hashCode() { return getClass().hashCode(); }
 }

@@ -1,69 +1,37 @@
 package org.davidce.imdb.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 
+/**
+ * Género cinematográfico. Tabla existente: genres (creada por imdb_dwes_entidades.sql
+ * con los 16 géneros de los datos: Action, Adventure, ..., War).
+ *
+ * Lado inverso de la relación muchos a muchos con Movie; la tabla intermedia
+ * movies_genres la crea Hibernate a partir de Movie.genres.
+ */
 @Entity
-@Table(name = "genres")
+@Table(
+        name = "genres",
+        // Mismo nombre que la clave única del script, para que Hibernate no cree otra.
+        uniqueConstraints = @UniqueConstraint(name = "uk_genres_name", columnNames = "name"))
+@Getter
+@Setter
+@NoArgsConstructor
 public class Genre {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(nullable = false, unique = true, length = 100)
+    @Column(nullable = false, length = 100)
     private String name;
 
     @ManyToMany(mappedBy = "genres")
     private Set<Movie> movies = new HashSet<>();
-
-    public Genre() {
-    }
-
-    public Genre(String name) {
-        this.name = name;
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Set<Movie> getMovies() {
-        return movies;
-    }
-
-    public void setMovies(Set<Movie> movies) {
-        this.movies = movies;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Genre other)) return false;
-        return id != null && Objects.equals(id, other.id);
-    }
-
-    @Override
-    public int hashCode() {
-        return getClass().hashCode();
-    }
-
-    @Override
-    public String toString() {
-        return "Genre{id=" + id + ", name='" + name + "'}";
-    }
 }

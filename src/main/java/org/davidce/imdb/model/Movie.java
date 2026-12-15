@@ -1,105 +1,76 @@
 package org.davidce.imdb.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 
+/**
+ * Película. Tabla existente: movies (creada por imdb_dwes_entidades.sql).
+ *
+ * Relaciones:
+ *  - Movie *--* Director  -> @ManyToMany; Hibernate crea la tabla intermedia movies_directors.
+ *  - Movie *--* Genre     -> @ManyToMany; Hibernate crea la tabla intermedia movies_genres.
+ *  - Movie 1--* Role      -> lado inverso de la clase asociación Role (reparto).
+ *  - Movie 1--* Comment   -> lado inverso de los comentarios de usuarios.
+ *  - Las listas de usuario (MovieList) apuntan a Movie; Movie no las conoce (unidireccional).
+ *
+ * Las colecciones son Set (no List): así Hibernate genera clave primaria compuesta
+ * en las tablas intermedias, y el INSERT IGNORE del script de relaciones no duplica filas.
+ */
 @Entity
 @Table(name = "movies")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Movie {
 
+    // Integer (no Long): la columna id existente es int(11). Las claves ajenas que genera
+    // Hibernate deben tener el mismo tipo, o MariaDB rechaza la FK.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(nullable = false, length = 100)
+    @Column(length = 100)
     private String name;
 
     private Integer year;
 
+    // Columna float que puede ser null (Batman Begins, Pirates of the Caribbean): Float, no primitivo.
     private Float rating;
 
+    // La estrategia de nombres de Spring ya convierte posterUrl en poster_url;
+    // se indica explícitamente para que se vea la correspondencia.
     @Column(name = "poster_url", length = 500)
     private String posterUrl;
 
+    // Lado propietario de la relación: aquí se define la tabla intermedia.
     @ManyToMany
     @JoinTable(
             name = "movies_directors",
             joinColumns = @JoinColumn(name = "movie_id"),
-            inverseJoinColumns = @JoinColumn(name = "director_id")
-    )
+            inverseJoinColumns = @JoinColumn(name = "director_id"))
     private Set<Director> directors = new HashSet<>();
 
+    // Lado propietario de la relación con Genre.
     @ManyToMany
     @JoinTable(
             name = "movies_genres",
             joinColumns = @JoinColumn(name = "movie_id"),
-            inverseJoinColumns = @JoinColumn(name = "genre_id")
-    )
+            inverseJoinColumns = @JoinColumn(name = "genre_id"))
     private Set<Genre> genres = new HashSet<>();
 
-    @OneToMany(mappedBy = "movie", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<Role> roles = new HashSet<>();
+    // Borrado físico de películas: al borrar una Movie, Hibernate borra solo las filas de
+    // movies_genres y movies_directors (las gestiona Movie). Su reparto y sus comentarios se
+    // borran con ella gracias a CascadeType.REMOVE. Las listas no: MovieList es el lado
+    // propietario de movie_lists_movies, así que el servicio quita antes la película de
+    // cada lista que la contenga; si no, la clave ajena impide el borrado.
+    @OneToMany(mappedBy = "movie", cascade = CascadeType.REMOVE)
+    private Set<Role> cast = new HashSet<>();
 
-    @OneToMany(mappedBy = "movie", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "movie", cascade = CascadeType.REMOVE)
     private Set<Comment> comments = new HashSet<>();
-
-    public Movie() {}
-
-    public Movie(String name, Integer year, Float rating, String posterUrl) {
-        this.name = name;
-        this.year = year;
-        this.rating = rating;
-        this.posterUrl = posterUrl;
-    }
-
-    public void addDirector(Director director) {
-        this.directors.add(director);
-        director.getMovies().add(this);
-    }
-
-    public void removeDirector(Director director) {
-        this.directors.remove(director);
-        director.getMovies().remove(this);
-    }
-
-    public void addGenre(Genre genre) {
-        this.genres.add(genre);
-        genre.getMovies().add(this);
-    }
-
-    public void removeGenre(Genre genre) {
-        this.genres.remove(genre);
-        genre.getMovies().remove(this);
-    }
-
-    public Integer getId() { return id; }
-    public void setId(Integer id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public Integer getYear() { return year; }
-    public void setYear(Integer year) { this.year = year; }
-    public Float getRating() { return rating; }
-    public void setRating(Float rating) { this.rating = rating; }
-    public String getPosterUrl() { return posterUrl; }
-    public void setPosterUrl(String posterUrl) { this.posterUrl = posterUrl; }
-    public Set<Director> getDirectors() { return directors; }
-    public void setDirectors(Set<Director> directors) { this.directors = directors; }
-    public Set<Genre> getGenres() { return genres; }
-    public void setGenres(Set<Genre> genres) { this.genres = genres; }
-    public Set<Role> getRoles() { return roles; }
-    public void setRoles(Set<Role> roles) { this.roles = roles; }
-    public Set<Comment> getComments() { return comments; }
-    public void setComments(Set<Comment> comments) { this.comments = comments; }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Movie movie)) return false;
-        return id != null && Objects.equals(id, movie.id);
-    }
-
-    @Override
-    public int hashCode() { return getClass().hashCode(); }
 }

@@ -1,12 +1,30 @@
 package org.davidce.imdb.model;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 
+/**
+ * Usuario registrado (USER) o administrador (ADMIN). Tabla creada por Hibernate: users.
+ * Se llama "users" porque USER es palabra reservada en varios SGBD.
+ *
+ * Los visitantes sin login no son usuarios: no tienen fila en esta tabla.
+ * El administrador solo gestiona: no comenta ni crea listas (regla del servicio).
+ *
+ * Borrado lógico: dar de baja a un usuario pone active = false. Sigue en la tabla,
+ * sus comentarios se conservan y el administrador puede reactivarlo. En la UT5,
+ * Spring Security usará este campo para impedir que inicie sesión.
+ */
 @Entity
 @Table(name = "users")
+@Getter
+@Setter
+@NoArgsConstructor
 public class User {
 
     @Id
@@ -23,52 +41,18 @@ public class User {
     private String password;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "user_role", nullable = false, length = 20)
+    @Column(name = "user_role", nullable = false, length = 10)
     private UserRole userRole = UserRole.USER;
 
     @Column(nullable = false)
-    private Boolean active = true;
+    private boolean active = true;
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    @OneToMany(mappedBy = "author")
     private Set<Comment> comments = new HashSet<>();
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    private Set<MovieList> movieLists = new HashSet<>();
-
-    public User() {}
-
-    public User(String username, String email, String password, UserRole userRole, Boolean active) {
-        this.username = username;
-        this.email = email;
-        this.password = password;
-        this.userRole = userRole;
-        this.active = active;
-    }
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getUsername() { return username; }
-    public void setUsername(String username) { this.username = username; }
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
-    public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
-    public UserRole getUserRole() { return userRole; }
-    public void setUserRole(UserRole userRole) { this.userRole = userRole; }
-    public Boolean getActive() { return active; }
-    public void setActive(Boolean active) { this.active = active; }
-    public Set<Comment> getComments() { return comments; }
-    public void setComments(Set<Comment> comments) { this.comments = comments; }
-    public Set<MovieList> getMovieLists() { return movieLists; }
-    public void setMovieLists(Set<MovieList> movieLists) { this.movieLists = movieLists; }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof User user)) return false;
-        return id != null && Objects.equals(id, user.id);
-    }
-
-    @Override
-    public int hashCode() { return getClass().hashCode(); }
+    @OneToMany(mappedBy = "owner")
+    private Set<MovieList> lists = new HashSet<>();
 }

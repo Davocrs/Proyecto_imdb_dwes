@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head th:replace="~{fragmentos :: cabeza(${pelicula.name})}"></head>
+<head th:replace="~{fragmentos :: cabeza(${movie.name})}"></head>
 <body>
 
 <div th:replace="~{fragmentos :: cabecera}"></div>
@@ -8,32 +8,31 @@
 <main class="contenedor detalle-pelicula">
     <section class="ficha-principal">
         <img class="cartel-detalle"
-             th:src="${pelicula.posterUrl}"
-             th:alt="${pelicula.name}">
+             th:if="${movie.posterUrl != null and !#strings.isEmpty(movie.posterUrl)}"
+             th:src="${movie.posterUrl}"
+             th:alt="${movie.name}">
 
         <div class="datos-pelicula">
-            <h1 th:text="${pelicula.name}">Título de la película</h1>
-            <p class="anio-detalle" th:text="'Año: ' + ${pelicula.year}">Año: 1999</p>
+            <h1 th:text="${movie.name}">Título de la película</h1>
+            <p class="anio-detalle" th:text="'Año: ' + ${movie.year}">Año: 1999</p>
             <p class="nota-detalle"
-               th:text="'Valoración: ' + (${pelicula.rating != null ? #numbers.formatDecimal(pelicula.rating, 1, 1) : 'Sin nota'})">
+               th:text="'Valoración: ' + (${movie.rating != null ? #numbers.formatDecimal(movie.rating, 1, 1) : 'Sin nota'})">
                 Valoración: 8.5
             </p>
 
             <div class="bloque-dato">
                 <h2>Géneros</h2>
-                <p th:if="${#lists.isEmpty(pelicula.genres)}">Sin géneros registrados.</p>
-                <ul class="lista-enlinea" th:if="${not #lists.isEmpty(pelicula.genres)}">
-                    <li th:each="genero : ${pelicula.genres}" th:text="${genero}">Sci-Fi</li>
+                <p th:if="${#lists.isEmpty(movie.genres)}">Sin géneros registrados.</p>
+                <ul class="lista-enlinea" th:if="${not #lists.isEmpty(movie.genres)}">
+                    <li th:each="genero : ${movie.genres}" th:text="${genero}">Sci-Fi</li>
                 </ul>
             </div>
 
             <div class="bloque-dato">
                 <h2>Dirección</h2>
-                <p th:if="${#lists.isEmpty(pelicula.directors)}">Sin dirección registrada.</p>
-                <ul class="lista-enlinea" th:if="${not #lists.isEmpty(pelicula.directors)}">
-                    <li th:each="dir : ${pelicula.directors}">
-                        <a th:href="@{/directors/{id}(id=${dir.id})}" th:text="${dir.name}">Nombre director</a>
-                    </li>
+                <p th:if="${#lists.isEmpty(movie.directors)}">Sin dirección registrada.</p>
+                <ul class="lista-enlinea" th:if="${not #lists.isEmpty(movie.directors)}">
+                    <li th:each="dir : ${movie.directors}" th:text="${dir}">Nombre director</li>
                 </ul>
             </div>
         </div>
@@ -41,30 +40,36 @@
 
     <section class="bloque-seccion">
         <h2>Reparto</h2>
-        <p th:if="${#lists.isEmpty(pelicula.roles)}">No hay reparto registrado para esta película.</p>
-        <ul class="lista-reparto" th:if="${not #lists.isEmpty(pelicula.roles)}">
-            <li th:each="rol : ${pelicula.roles}">
-                <a th:href="@{/actors/{id}(id=${rol.actorId})}" th:text="${rol.actorName}">Nombre actor</a>
-                <span th:if="${rol.roleName != null and !#strings.isEmpty(rol.roleName)}"
-                      th:text="' — ' + ${rol.roleName}"> — Personaje</span>
+        <p th:if="${#lists.isEmpty(movie.cast)}">No hay reparto registrado para esta película.</p>
+        <ul class="lista-reparto" th:if="${not #lists.isEmpty(movie.cast)}">
+            <li th:each="rol : ${movie.cast}">
+                <a th:if="${rol.actorId != null}"
+                   th:href="@{/actors/{id}(id=${rol.actorId})}"
+                   th:text="${rol.actorFullName}">Nombre actor</a>
+                <span th:if="${rol.actorId == null}" th:text="${rol.actorFullName}">Nombre actor</span>
+                <span th:if="${rol.characterName != null and !#strings.isEmpty(rol.characterName)}"
+                      th:text="' — ' + ${rol.characterName}"> — Personaje</span>
             </li>
         </ul>
     </section>
 
     <section class="bloque-seccion">
         <h2>Comentarios</h2>
-        <p th:if="${#lists.isEmpty(pelicula.comments)}">Esta película aún no tiene comentarios.</p>
+        <p th:if="${#lists.isEmpty(movie.comments)}">Esta película aún no tiene comentarios.</p>
 
-        <div class="lista-comentarios" th:if="${not #lists.isEmpty(pelicula.comments)}">
-            <article class="comentario" th:each="com : ${pelicula.comments}">
+        <div class="lista-comentarios" th:if="${not #lists.isEmpty(movie.comments)}">
+            <article class="comentario" th:each="com : ${movie.comments}">
                 <div class="cabecera-comentario">
-                    <strong th:text="${com.authorName}">autor</strong>
+                    <strong th:text="${com.authorUsername ?: 'Usuario'}">autor</strong>
                     <span class="fecha-comentario"
                           th:if="${com.createdAt != null}"
                           th:text="${#temporals.format(com.createdAt, 'dd/MM/yyyy HH:mm')}">
                         02/11/2026 10:15
                     </span>
-                    <span class="etiqueta-editado" th:if="${com.edited}">(editado)</span>
+                    <span class="etiqueta-editado"
+                          th:if="${com.updatedAt != null and com.createdAt != null and !com.updatedAt.equals(com.createdAt)}">
+                        (editado)
+                    </span>
                 </div>
                 <p class="texto-comentario" th:text="${com.text}">Texto del comentario</p>
             </article>

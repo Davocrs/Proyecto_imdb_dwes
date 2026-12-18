@@ -6,14 +6,17 @@
 <div th:replace="~{fragmentos :: cabecera}"></div>
 
 <main class="contenedor">
-    <h1>Top 10 películas mejor valoradas</h1>
+    <h1>Las 10 mejores películas</h1>
 
-    <p th:if="${#lists.isEmpty(peliculas)}">No hay películas disponibles para mostrar.</p>
+    <p th:if="${#lists.isEmpty(movies)}">No hay películas disponibles para mostrar.</p>
 
-    <section class="grid-peliculas" th:if="${not #lists.isEmpty(peliculas)}">
-        <article class="tarjeta-pelicula" th:each="peli, iter : ${peliculas}">
+    <section class="grid-peliculas" th:if="${not #lists.isEmpty(movies)}">
+        <article class="tarjeta-pelicula"
+                 th:each="peli, iter : ${movies}"
+                 th:if="${iter.count <= 10}">
             <a class="enlace-ficha" th:href="@{/movies/{id}(id=${peli.id})}">
                 <img class="cartel"
+                     th:if="${peli.posterUrl != null and !#strings.isEmpty(peli.posterUrl)}"
                      th:src="${peli.posterUrl}"
                      th:alt="${peli.name}">
                 <div class="info-pelicula">

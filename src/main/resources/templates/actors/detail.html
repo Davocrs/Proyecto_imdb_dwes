@@ -1,23 +1,25 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head th:replace="~{fragmentos :: cabeza(${actor.name})}"></head>
+<head th:replace="~{fragmentos :: cabeza(${actor.fullName})}"></head>
 <body>
 
 <div th:replace="~{fragmentos :: cabecera}"></div>
 
 <main class="contenedor detalle-persona">
-    <h1 th:text="${actor.name}">Nombre del actor</h1>
+    <h1 th:text="${actor.fullName}">Nombre del actor</h1>
+    <p th:if="${actor.gender != null and !#strings.isEmpty(actor.gender)}"
+       th:text="'Género: ' + ${actor.gender}">Género: M</p>
 
     <section class="bloque-seccion">
         <h2>Filmografía</h2>
-        <p th:if="${#lists.isEmpty(actor.filmography)}">No hay películas registradas para este actor.</p>
+        <p th:if="${#lists.isEmpty(actor.credits)}">No hay películas registradas para este actor.</p>
 
-        <ul class="lista-filmografia" th:if="${not #lists.isEmpty(actor.filmography)}">
-            <li th:each="item : ${actor.filmography}">
+        <ul class="lista-filmografia" th:if="${not #lists.isEmpty(actor.credits)}">
+            <li th:each="item : ${actor.credits}">
                 <a th:href="@{/movies/{id}(id=${item.movieId})}" th:text="${item.movieName}">Título película</a>
-                <span th:if="${item.movieYear != null}" th:text="' (' + ${item.movieYear} + ')'"> (1978)</span>
-                <span th:if="${item.roleName != null and !#strings.isEmpty(item.roleName)}"
-                      th:text="' — ' + ${item.roleName}"> — Personaje</span>
+                <span th:if="${item.year != null}" th:text="' (' + ${item.year} + ')'"> (1999)</span>
+                <span th:if="${item.characterName != null and !#strings.isEmpty(item.characterName)}"
+                      th:text="' — ' + ${item.characterName}"> — Personaje</span>
             </li>
         </ul>
     </section>

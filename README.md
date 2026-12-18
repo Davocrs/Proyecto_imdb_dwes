@@ -57,5 +57,5 @@ Aplicación web desarrollada para **Desarrollo Web en Entorno Servidor (DWES)** 
 
 ## 5. Git, entrega y uso de IA
 
-- **Historial y etiqueta:** commits con formato Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`) y etiqueta `entrega-ut3` creada con create new tag y subida con `git push origin entrega-ut3`.
+- **Historial y etiqueta:** commits con formato Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`) y etiqueta `entrega-ut3` creada con create new tag y subida a Github.
 - **Uso de IA:** se ha utilizado asistencia de IA para el **`README.md`**.

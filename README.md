@@ -1,61 +1,95 @@
 # Proyecto `imdb_dwes` — Entrega UT3
 
-Aplicación web desarrollada para **Desarrollo Web en Entorno Servidor (DWES)** (2.º DAW) sobre **Java 21**, **Spring Boot 4.2.0**, **Spring Data JPA / Hibernate**, **Thymeleaf** y **MariaDB**. En esta entrega se expone el catálogo web en `http://localhost:8080` (limitado en portada a las 10 mejores películas por valoración) y la ficha detallada de cada película con dirección, géneros, reparto y comentarios, manteniendo el modelo relacional y las pruebas de consola heredadas de la UT2.
+Aplicación web de **Desarrollo Web en Entorno Servidor (DWES)**, 2.º DAW, con **Java 21**, **Spring Boot**, **Spring Data JPA**, **Thymeleaf** y **MariaDB**. Muestra un catálogo de películas de solo lectura (portada, fichas de película, actor y director, y listas) sobre el modelo común de la entrega 2.
 
 ---
 
-## 1. Cómo arrancar
+## Cómo arrancar
 
-### Requisitos previos
-- **JDK 21**
-- **Maven** (o el wrapper incluido `./mvnw` / `mvnw.cmd`)
-- **MariaDB** en ejecución en `localhost:3306`
+Requisitos: JDK 21, Maven (o el wrapper `./mvnw`) y MariaDB en `localhost:3306`.
 
-### Pasos de puesta en marcha
-1. **Crear la base de datos y las tablas base:** ejecutar íntegro el script `imdb_dwes_entidades.sql` en MariaDB (crea/reinicia `imdb_dwes` y carga `actors`, `directors`, `genres` y `movies`). No mantener este script dentro de `src/main/resources/` si incluye `DROP DATABASE IF EXISTS imdb_dwes;`.
-2. **Configurar credenciales en `src/main/resources/application.properties`:** ajustar URL JDBC, `spring.datasource.username` y `spring.datasource.password`, y comprobar que `imdb_dwes_relaciones.sql` está disponible si se usa inicialización SQL.
-3. **Arrancar la aplicación:** ejecutar `org.davidce.imdb.ProyectoImdbDwesApplication` desde IntelliJ IDEA o mediante Maven (`./mvnw spring-boot:run`).
-   - Hibernate (`spring.jpa.hibernate.ddl-auto=update`) crea o actualiza las tablas de relaciones y soporte (`movies_directors`, `movies_genres`, `roles`, `users`, `comments`, `movie_lists`, `movie_lists_movies`).
-   - Se cargan las relaciones iniciales desde `imdb_dwes_relaciones.sql` (si está habilitado `spring.sql.init.*`).
-4. **Verificar en navegador:** abrir `http://localhost:8080` para revisar el top 10 en portada y entrar en la ficha de una película (por ejemplo, *Star Wars*) para comprobar géneros, dirección, reparto, carátulas y comentarios.
+1. **Base de datos recién creada:** ejecutar `imdb_dwes_entidades.sql` en MariaDB (crea `imdb_dwes` y carga actores, directores, géneros y películas).
+2. **Credenciales:** revisar `spring.datasource.username` y `spring.datasource.password` en `src/main/resources/application.properties`.
+3. **Primer arranque:** `./mvnw spring-boot:run` (o ejecutar `ProyectoImdbDwesApplication` desde IntelliJ). Hibernate (`ddl-auto=update`) crea las tablas restantes (`roles`, `users`, `comments`, `movie_lists`, y las intermedias).
+4. **Datos de prueba:** parar la aplicación y ejecutar `imdb_dwes_pruebas.sql` en MariaDB (usuarios, comentarios y listas).
+5. Volver a arrancar y abrir `http://localhost:8080`.
+
+El modelo común (paquete `model`) y los scripts SQL no se modifican.
 
 ---
 
-## 2. Qué hace
+## Qué hace
 
-- **Modelo JPA (`org.davidce.imdb.model`):** mapea las 8 entidades del dominio (`Movie`, `Director`, `Actor`, `Genre`, `Role`, `User`, `Comment`, `MovieList`) y los enumerados `Gender` (`M`, `F`) y `UserRole` (`USER`, `ADMIN`) con sus restricciones de unicidad, longitudes, nulabilidad e integridad referencial.
-- **Repositorios Spring Data JPA (`org.davidce.imdb.repository`):** repositorios por entidad con consultas derivadas y JPQL con `JOIN FETCH`.
-- **Interfaz web (Spring MVC + Thymeleaf):** portada con las 10 mejores películas (`findTop10ByOrderByRatingDesc` o límite equivalente) y vista de detalle con metadatos, reparto y comentarios.
-- **Comprobación por consola (`org.davidce.imdb.app.ComprobacionConsola`):** `CommandLineRunner` de referencia de la fase anterior (`salida-consola.txt` en la raíz del repositorio).
+Solo hay peticiones `GET`; nada modifica datos.
+
+| Página | Ruta |
+|---|---|
+| Portada: películas con cartel, título, año y nota | `/` |
+| Ficha de película: géneros, directores, reparto con su papel y comentarios (el más reciente primero, con marca «editado») | `/movies/{id}` |
+| Ficha de actor: sus películas por año | `/actors/{id}` |
+| Ficha de director: sus películas por año | `/directors/{id}` |
+| Lista: nombre, descripción, dueño y películas | `/lists/{id}` |
+
+Un id inexistente devuelve la página `error/404`, y un id con formato no válido, `error/400` (plantillas en `templates/error/`).
+
+Estructura: `controller` (peticiones y nombre de la vista) → `service` (lógica, transacciones de solo lectura, conversión a DTO) → `repository` (consultas Spring Data) → `model` (entidades). Los controladores y las plantillas solo reciben objetos del paquete `dto`.
 
 ---
 
-## 3. Cómo se prueba
+## Cómo se prueba
 
-1. Cargar `imdb_dwes_entidades.sql` en MariaDB y arrancar `ProyectoImdbDwesApplication`.
-2. Comprobar en MariaDB el recuento de tablas de relaciones.
-3. Verificar en `http://localhost:8080` que se muestran las 10 mejores películas, sus carátulas, el detalle de película y los comentarios de prueba (asegurando que existan registros en `users` y `comments` si no vienen precargados).
+Con la base de datos cargada y la aplicación en marcha:
+
+| # | Comprobación | Resultado |
+|---|---|---|
+| 1 | `/` muestra las películas con cartel, título, año y nota, enlazadas a su ficha | _pendiente de anotar_ |
+| 2 | `/movies/207992` muestra géneros, directores, reparto y comentarios | _pendiente de anotar_ |
+| 3 | Una película sin nota muestra «Sin nota»; un comentario modificado muestra «editado» | _pendiente de anotar_ |
+| 4 | `/actors/22591` muestra su filmografía enlazada | _pendiente de anotar_ |
+| 5 | `/directors/78273` muestra sus películas enlazadas | _pendiente de anotar_ |
+| 6 | `/lists/1` muestra nombre, descripción, dueño y películas | _pendiente de anotar_ |
+| 7 | `/movies/9999` y `/ruta-inexistente` devuelven 404; `/movies/abc` devuelve 400 | _pendiente de anotar_ |
 
 ---
 
-## 4. Decisiones y limitaciones
+## Decisiones
 
-### Decisiones de mapeo
+### 1. El viaje de `GET /movies/9999` hasta el 404
+La petición llega a `MovieController.movieDetail`, que llama a `MovieService.findDetailById(9999)`. El servicio pide la película al repositorio (`findDetailById`), que devuelve un `Optional` vacío. El controlador lo convierte en una `ResponseStatusException` con estado 404. Spring Boot la traduce a la respuesta de error y busca la plantilla `templates/error/404.html`, que se muestra con los fragmentos comunes y sin trazas.
 
-- **Lado propietario en relaciones muchos a muchos:** en `Movie–Director` y `Movie–Genre`, el lado propietario es **`Movie`** (`@JoinTable` sobre `movies_directors` y `movies_genres`), porque la película gestiona sus directores y géneros. En `MovieList–Movie`, el lado propietario es **`MovieList`** (`@JoinTable` sobre `movie_lists_movies`), al ser una relación unidireccional.
-- **Entidad intermedia `Role`:** `roles` tiene un atributo propio (`role`, el personaje o papel interpretado) y clave propia, por lo que se modela como una entidad intermedia con dos relaciones `@ManyToOne` hacia `Actor` y `Movie` y una restricción única sobre `(actor_id, movie_id, role)`.
-- **Unidireccionalidad en `MovieList`:** solo `MovieList` conoce sus películas para mantener simple el mantenimiento en memoria, evitar ciclos en `toString` o serialización y no cargar listas innecesarias al consultar la ficha de una película.
-- **Cascadas en el borrado:** en `Movie` se configuran cascadas (`CascadeType.ALL`) y `orphanRemoval = true` en `roles` y `comments` (y en `User` hacia `comments` y `movieLists`) para que el borrado de una película no deje registros huérfanos ni falle por clave foránea.
-- **Prevención de `LazyInitializationException`:** se combinan contextos transaccionales (`@Transactional`) donde corresponde y consultas `JOIN FETCH` en los repositorios para cargar las colecciones necesarias.
-- **Tipos de identificadores:** los `id` de `Movie`, `Director`, `Actor` y `Genre` son `Integer` porque las tablas base del script SQL usan `INT` y cambiarlos a `BIGINT` rompería la compatibilidad de claves foráneas con las tablas intermedias. Las tablas nuevas creadas por Hibernate (`users`, `comments` y `movie_lists`) usan `Long` (`BIGINT`).
+### 2. DTO en lugar de entidades en el controlador
+Las entidades tienen relaciones `LAZY` que solo se pueden leer dentro de la transacción del servicio. Un DTO es una copia plana con exactamente lo que necesita la vista, así que la plantilla no puede disparar consultas ni fallar con `LazyInitializationException`. Además, el controlador y las plantillas no dependen del modelo de base de datos: si una entidad cambia, solo se toca la conversión en el servicio.
+
+### 3. Dónde se leen el reparto y los comentarios
+Se leen dentro de `MovieService.findDetailById`, que es `@Transactional(readOnly = true)`. La consulta `MovieRepository.findDetailById` trae con `JOIN FETCH` los directores, géneros, reparto (con su actor) y comentarios (con su autor), y el servicio los convierte a `CastMemberDto` y `CommentDto`. Con `spring.jpa.open-in-view=false` no hay sesión abierta en la vista, por lo que todo debe estar cargado antes de salir del servicio.
+
+### 4. Interfaz, implementación e inyección por constructor
+Los servicios reciben sus repositorios por el constructor (campos `final`), lo que deja claras sus dependencias y facilita probarlos con un repositorio simulado. **Limitación actual:** los servicios son clases concretas; no he separado todavía interfaz e implementación (`MovieService` / `MovieServiceImpl`).
+
+### 5. El comentario con `<b>`: `th:text` frente a `th:utext`
+`th:text` escapa el HTML: un comentario con `<b>hola</b>` se muestra literalmente como texto. `th:utext` lo interpretaría y mostraría «hola» en negrita, lo que permite inyectar HTML o scripts (XSS) escritos por los usuarios. Por eso el texto de los comentarios usa `th:text`.
+
+### 6. Mis fragmentos y cómo añadir un enlace al menú
+En `templates/fragmentos.html` hay tres: `cabeza(titulo)` (metadatos, título de la pestaña como parámetro y hoja de estilos), `cabecera` (navegación) y `pie`. Todas las páginas los incluyen con `th:replace`. Para añadir un enlace al menú se edita solo `cabecera` (por ejemplo, un `<a th:href="@{/ruta}">` dentro de `<nav>`) y aparece en todas las páginas.
+
+### Decisiones de mapeo heredadas
+- `Movie–Director` y `Movie–Genre`: lado propietario `Movie` (`@JoinTable`). `MovieList–Movie`: lado propietario `MovieList`, unidireccional.
+- `Role` es una entidad intermedia (actor, película y papel) con restricción única `(actor_id, movie_id, role)`.
+- `id` de `Movie`, `Director`, `Actor` y `Genre` son `Integer` (las tablas base usan `INT`); `users`, `comments` y `movie_lists` usan `Long`.
 
 ### Limitaciones conocidas
-- Si `spring.sql.init.mode` está en `always`, conviene revisarlo antes de pasar a producción o de hacer pruebas destructivas para no reinyectar scripts en cada arranque.
-- Los datos de `users` y `comments` de prueba deben mantenerse coherentes con los `id` existentes en `movies`.
+- Las 10 mejores películas se recortan en la plantilla; el servicio devuelve todas ordenadas.
+- Algunas ordenaciones (reparto, comentarios, filmografías) se hacen en Java en el servicio.
+- No hay `@ControllerAdvice` ni excepción propia; el 404 y el 400 los gestiona Spring Boot con las plantillas de `error/`.
 
 ---
 
-## 5. Git, entrega y uso de IA
+## Uso de IA
 
-- **Historial y etiqueta:** commits con formato Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`) y etiqueta `entrega-ut3` creada con create new tag y subida a Github.
-- **Uso de IA:** se ha utilizado asistencia de IA para el **`README.md`**.
+He usado asistencia de IA para redactar este `README.md`. El resto del código es mío.
+
+---
+
+## Git
+
+Commits con Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`), con el `refactor:` del modelo común separado del resto. Entrega marcada con la etiqueta anotada `entrega-ut3`.
